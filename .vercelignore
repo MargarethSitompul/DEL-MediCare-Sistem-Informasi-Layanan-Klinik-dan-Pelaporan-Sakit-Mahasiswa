@@ -18,4 +18,6 @@ storage/logs
 storage/framework/views
 storage/framework/cache
 storage/framework/sessions
+bootstrap/cache/*.php
+__pycache__
 Medical Background Music.mp3

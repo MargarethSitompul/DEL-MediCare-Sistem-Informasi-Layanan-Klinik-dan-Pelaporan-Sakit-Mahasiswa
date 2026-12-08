@@ -16,17 +16,54 @@ $_SERVER['PHP_SELF'] = '/index.php';
 
 // 1. Pastikan seluruh direktori sementara tersedia di /tmp
 $tmpDirs = [
+    '/tmp/storage',
+    '/tmp/storage/app',
+    '/tmp/storage/app/private',
+    '/tmp/storage/app/public',
+    '/tmp/storage/framework',
     '/tmp/storage/framework/views',
     '/tmp/storage/framework/cache',
     '/tmp/storage/framework/cache/data',
     '/tmp/storage/framework/sessions',
+    '/tmp/storage/framework/testing',
     '/tmp/storage/logs',
-    '/tmp/storage/app/public',
 ];
 
 foreach ($tmpDirs as $dir) {
     if (!is_dir($dir)) {
         @mkdir($dir, 0755, true);
+    }
+}
+
+// 1b. Injeksi default environment serverless langsung di runtime PHP
+// (Vercel modern mengabaikan blok "env" di vercel.json untuk serverless functions)
+$host = $_SERVER['HTTP_HOST'] ?? 'www.del-medicare.my.id';
+$defaultEnv = [
+    'VERCEL' => '1',
+    'APP_NAME' => 'DEL-MediCare',
+    'APP_ENV' => 'production',
+    'APP_DEBUG' => 'false',
+    'APP_URL' => 'https://' . $host,
+    'APP_CONFIG_CACHE' => '/tmp/config.php',
+    'APP_EVENTS_CACHE' => '/tmp/events.php',
+    'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+    'APP_ROUTES_CACHE' => '/tmp/routes.php',
+    'APP_SERVICES_CACHE' => '/tmp/services.php',
+    'VIEW_COMPILED_PATH' => '/tmp/storage/framework/views',
+    'CACHE_STORE' => 'array',
+    'CACHE_DRIVER' => 'array',
+    'LOG_CHANNEL' => 'stderr',
+    'SESSION_DRIVER' => 'cookie',
+    'SESSION_LIFETIME' => '1440',
+    'SANCTUM_EXPIRATION' => '1440',
+];
+
+foreach ($defaultEnv as $key => $val) {
+    $existing = getenv($key);
+    if ($existing === false || $existing === '') {
+        putenv("{$key}={$val}");
+        $_ENV[$key] = $val;
+        $_SERVER[$key] = $val;
     }
 }
 
